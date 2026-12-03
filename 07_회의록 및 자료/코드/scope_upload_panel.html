@@ -16,6 +16,14 @@
   .sc-tag{display:block;font-size:12px;font-weight:700;letter-spacing:.02em;color:var(--muted);margin-bottom:4px}.sc-verdict span,.sc-verdict small{display:block;margin-top:4px}.sc-verdict small{color:var(--muted);font-size:12px}
   #sc-ph{padding:18px 22px}#sc-ph strong{font-size:22px}
   #sc-verdict.sc-secondary{padding:10px 16px;border-left-width:3px}#sc-verdict.sc-secondary strong{font-size:15px}
+  #sc-ph strong.sc-big{font-size:25px;line-height:1.3;margin-bottom:2px}#sc-ph .sc-tag{margin:2px 0 6px}
+  .sc-bar{position:relative;height:10px;margin:22px 4px 6px;border-radius:999px;background:linear-gradient(90deg,#38d5ef33,#8ea3c222 50%,#ff4d7d33)}
+  .sc-bar .sc-mid{position:absolute;left:50%;top:-6px;bottom:-6px;width:2px;margin-left:-1px;background:#c9d6ea}
+  .sc-bar .sc-mid::after{content:"기준";position:absolute;top:-17px;left:50%;transform:translateX(-50%);font-size:11px;color:var(--muted,#667);white-space:nowrap}
+  .sc-bar .sc-dot{position:absolute;top:50%;width:16px;height:16px;margin:-8px 0 0 -8px;border-radius:50%;border:2px solid #fff;background:var(--accent,#2b6cb0);box-shadow:0 0 10px #0006}
+  .sc-bar .sc-dot.hot{background:var(--hot,#9e0034)}
+  .sc-bar-ends{display:flex;justify-content:space-between;font-size:11px;color:var(--muted,#667);margin:0 0 6px}
+  #sc-ph details{margin-top:6px;font-size:13px}#sc-ph details span{margin-top:4px}
   #sc-status{font-weight:700;margin:14px 0}#sc-status.error{color:#a11}
 </style>
 <section class="panel source" style="margin-bottom:15px" aria-labelledby="upload-title">
@@ -206,12 +214,18 @@
     const box=$('ph'),p=r.ph_active&&r[r.ph_active],sim=document.getElementById('uploaded-sim-verdict');box.replaceChildren();box.hidden=!p;
     if(sim)sim.textContent=p?'이 사진의 분석 결과: '+(PH_STATUS[p.status]||PH_STATUS.held)[1]+'.':'';if(!p)return;
     const [cls,title]=PH_STATUS[p.status]||PH_STATUS.held,label=p.model_id?.startsWith('ph_v6')?'v6':p.model_id?.startsWith('ph_v3')?'v3':'';
-    box.className='sc-verdict '+cls;box.append(line('b','염색체 9·22 전좌 규칙 '+label));box.firstChild.className='sc-tag';box.append(line('strong',title));
+    box.className='sc-verdict '+cls;const big=line('strong',title);big.className='sc-big';const tag=line('b','염색체 9·22 전좌 규칙 '+label);tag.className='sc-tag';box.append(big,tag);
     if(p.status==='suspected')box.append(line('span','규칙 점수가 기준을 넘었습니다. 전좌 확정이 아닙니다.'));
     else if(p.status==='not_exceeded')box.append(line('span','규칙 점수가 기준을 넘지 않았습니다. 정상이라는 뜻은 아닙니다.'));
     else box.append(line('span',PH_REASON[p.reason]||'판정 과정에 문제가 생겨 보류했습니다.'));
     if(Number.isFinite(p.score)){
-      box.append(line('span','점수 '+num(p.score)+' · 기준 '+num(p.threshold)+' · 차이 '+(p.margin>0?'+':'')+num(p.margin)));
+      // where this photo sits relative to the frozen threshold (centre); ±8 reaches the ends, farther is clamped
+      const span=8,m=Math.max(-span,Math.min(span,p.margin)),bar=document.createElement('div'),mid=document.createElement('i'),dot=document.createElement('i');
+      bar.className='sc-bar';mid.className='sc-mid';dot.className='sc-dot'+(p.margin>0?' hot':'');dot.style.left=(50+m/span*48)+'%';bar.append(mid,dot);
+      bar.setAttribute('role','img');bar.setAttribute('aria-label','이 사진의 위치: 기준선보다 '+(p.margin>0?'전좌 쪽':'정상 쪽')+(Math.abs(p.margin)>=span?' 끝까지':'')+'.');
+      const ends=document.createElement('div');ends.className='sc-bar-ends';ends.append(line('span','← 정상 쪽'),line('span','전좌 쪽 →'));
+      const more=document.createElement('details');more.append(line('summary','자세히 보기'),line('span','점수 '+num(p.score)+' · 기준 '+num(p.threshold)+' · 차이 '+(p.margin>0?'+':'')+num(p.margin)),line('span','점수는 모양 점수와 크기 점수의 합이며 확률이 아닙니다. 막대 양 끝은 기준에서 ±'+span+'입니다.'));
+      box.append(bar,ends,more);
       const sm=p.validation?.smallest_margin||{};
       if((p.status==='suspected'&&p.margin<sm.positive)||(p.status==='not_exceeded'&&-p.margin<sm.normal))
         box.append(line('span','시험 사진들보다 기준에 가깝습니다. 사진 배치나 윤곽에 따라 결과가 바뀔 수 있습니다.'));

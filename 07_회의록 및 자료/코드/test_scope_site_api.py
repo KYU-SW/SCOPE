@@ -29,6 +29,19 @@ def main():
         print("PASS" if passed else "FAIL", name, detail)
     check("foreign origin refused", call("/scope/detect", layout="auto", origin="http://evil.test")[0] == 403)
     check("foreign host refused", call("/scope/detect", layout="auto", host="evil.test", origin="http://evil.test")[0] == 403)
+    pub = "https://node.example.ts.net"
+    check("public origin refused when not configured",
+          not api.allowed_origin({"Host": "node.example.ts.net", "Origin": pub}))
+    api.os.environ["SCOPE_PUBLIC_ORIGIN"] = pub
+    try:
+        check("configured public origin accepted", api.allowed_origin({"Host": "node.example.ts.net", "Origin": pub}))
+        check("public host with other origin refused",
+              not api.allowed_origin({"Host": "node.example.ts.net", "Origin": "https://evil.test"}))
+        check("plain http public origin refused",
+              not api.allowed_origin({"Host": "node.example.ts.net", "Origin": "http://node.example.ts.net"}))
+        check("local page still accepted", api.allowed_origin({"Host": "127.0.0.1:8765", "Origin": "http://127.0.0.1:8765"}))
+    finally:
+        del api.os.environ["SCOPE_PUBLIC_ORIGIN"]
     check("non-JSON refused", call("/scope/detect", layout="auto", ctype="text/plain")[0] == 400)
     check("bad image refused", call("/scope/detect", image_base64_x=1, body={"image_base64": "AAAA"}, layout="auto")[0] == 400)
     check("bad layout refused", call("/scope/detect", layout="x")[0] == 400)

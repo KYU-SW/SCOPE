@@ -8,6 +8,7 @@ GPU work runs one request at a time.
 import base64
 import json
 import math
+import os
 import threading
 from io import BytesIO
 
@@ -155,12 +156,21 @@ def score(photo, payload):
     return result
 
 
+def allowed_origin(headers):
+    """Same-origin page on this PC, or the one public https address named in SCOPE_PUBLIC_ORIGIN
+    (e.g. a Tailscale Funnel URL; Claude, 2026-12-03). The server itself still listens on 127.0.0.1 only."""
+    host, origin = headers.get("Host", ""), headers.get("Origin")
+    if host.split(":")[0] in ("127.0.0.1", "localhost") and origin == "http://" + host:
+        return True
+    public = os.environ.get("SCOPE_PUBLIC_ORIGIN", "").rstrip("/")
+    return bool(public) and origin == public and "https://" + host == public
+
+
 def handle(path, headers, read):
-    """Returns (http_status, body_bytes). Loopback, same-origin JSON only."""
+    """Returns (http_status, body_bytes). Same-origin JSON only (this PC, or the configured public address)."""
     def reply(status, data):
         return status, json.dumps(data, ensure_ascii=False, allow_nan=False).encode("utf-8")
-    host = headers.get("Host", "")
-    if host.split(":")[0] not in ("127.0.0.1", "localhost") or headers.get("Origin") != "http://"+host:
+    if not allowed_origin(headers):
         return reply(403, {"error": "이 컴퓨터의 SCOPE 화면에서만 사용할 수 있습니다."})
     try:
         if headers.get("Content-Type", "").split(";")[0] != "application/json":

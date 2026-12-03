@@ -4,6 +4,7 @@ from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
 from io import BytesIO
 import json
 import math
+import os
 from pathlib import Path
 import sys
 from urllib.parse import urlparse, parse_qs
@@ -216,4 +217,6 @@ if __name__ == "__main__":
     threading.Thread(target=warm_up, daemon=True).start()
     with ThreadingHTTPServer(("127.0.0.1", 8765), Handler) as server:
         print("Open http://127.0.0.1:8765", flush=True)
+        if os.environ.get("SCOPE_PUBLIC_ORIGIN"):
+            print("Public address allowed:", os.environ["SCOPE_PUBLIC_ORIGIN"], flush=True)
         server.serve_forever()
