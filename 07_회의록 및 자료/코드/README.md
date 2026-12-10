@@ -30,6 +30,13 @@
 
 그 밖의 파일은 학습(`train_*`, `ph_train_v1.py`, `ph_v*_dev.py`), 평가(`evaluate_*`, `ph_*eval*`), 가상 전좌 데이터 생성(`ph_synth_v1.py`, `synthetic_*`, `tvg_synth_metaphase.py`), 공개 자료 수집·검토(`collect_*`, `review_*`, `preview_*`) 스크립트입니다. `sites/chromosome-compare/`는 초기 3D 비교 미리보기 코드입니다.
 
+`figures/`는 발표·판넬용 그림과 판넬 편집 스크립트입니다(결과 그래프, 아키텍처 그림, 화면 캡처, 판넬 이미지 교체). 입력 사진과 결과 이미지는 포함하지 않습니다.
+
+`locks/`는 판정 모델 v6를 잠근 기록입니다.
+- `v6_frozen_decision.json`: 판정 규칙과 기준값 -2.901, 기준을 정한 방식과 한계
+- `v6_lock.json`: 모델·기준·코드 파일의 SHA-256 지문(2026-11-28 13:57)
+- `fresh3_lock.json`: 처음 보는 사진 시험(3차) 전에 잠근 시험 목록·모델·코드 지문
+
 ## 저장소에 넣지 않은 것
 
 - 모델 가중치(`*.pt`)
