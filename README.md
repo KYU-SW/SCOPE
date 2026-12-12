@@ -1,79 +1,230 @@
-# SCOPE · PHILASCOPE
+<div align="center">
 
-**염색체 사진에서 t(9;22) 필라델피아 전좌를 찾아 보여 주는 판독 보조 웹 시제품**
+<img src="docs/images/banner.png" alt="SCOPE — 사진 한 장으로 9번·22번 염색체를 살펴봅니다" width="100%">
 
-2026-2학기 융합설계및프로젝트Ⅱ · SCOPE조
+<br>
 
+**염색체 사진 한 장에서 t(9;22) 필라델피아 전좌를 찾아 보여 주는 판독 보조 웹 시제품**
+
+[![check](https://github.com/KYU-SW/SCOPE/actions/workflows/check.yml/badge.svg)](https://github.com/KYU-SW/SCOPE/actions/workflows/check.yml)
+[![release](https://img.shields.io/badge/release-v1.0.0-40d6f0)](https://github.com/KYU-SW/SCOPE/releases/tag/v1.0.0)
+![python](https://img.shields.io/badge/Python-3.12-3776AB?logo=python&logoColor=white)
+![pytorch](https://img.shields.io/badge/PyTorch-2.x-EE4C2C?logo=pytorch&logoColor=white)
+![webgl](https://img.shields.io/badge/3D-WebGL-990000?logo=webgl&logoColor=white)
+![platform](https://img.shields.io/badge/Windows-GPU%20%7C%20CPU-0078D6?logo=windows&logoColor=white)
+![use](https://img.shields.io/badge/용도-연구·교육용-a78bfa)
+
+[**빠른 시작**](#-빠른-시작) · [**기능**](#-기능) · [**동작 방식**](#-동작-방식) · [**성능**](#-성능) · [**설계 문서**](#-설계-문서) · [**팀**](#-팀)
+
+<br>
+
+<img src="docs/images/demo.gif" alt="SCOPE 사용 흐름: 사진 업로드 → 위치 찾기 → 3D 확인 → 윤곽 확인 → 판정 → 3D 모형" width="88%">
+
+</div>
+
+<br>
+
+> [!WARNING]
 > **연구·교육용 시제품입니다.** 의료기기가 아니며 진단에 쓰면 안 됩니다. 화면의 점수는 확률이 아닙니다.
+> 실제 환자 중기세포와 임상 적용은 검증하지 않았습니다.
 
-## 무엇을 하나
+## 📌 소개
 
-핵형도나 현미경 중기세포 사진을 올리면 다음을 차례로 합니다.
+만성 골수성 백혈병(CML)의 표지인 **필라델피아 염색체**는 9번과 22번 염색체 끝이 서로 바뀐 **t(9;22) 전좌**로 생깁니다.
+현미경 사진에서 이 변화를 찾으려면 숙련된 사람이 작은 22번 염색체의 길이 차이를 눈으로 비교해야 합니다.
 
-1. **위치 찾기:** AI가 9번·22번 염색체를 찾습니다. 사용자가 위치를 확인·수정할 수 있습니다.
-2. **판정:** 판정 규칙 v6이 t(9;22) 전좌가 의심되는지 판정합니다.
-   - 이미지 모델 점수와 길이 비율 점수를 더해 기준값과 비교합니다.
-3. **3D 비교:** 사진 속 염색체로 만든 3D 모형을 정상과 나란히 보여 줍니다.
+SCOPE는 이 과정을 돕는 웹 애플리케이션입니다. 사진 한 장을 올리면 **AI가 9번·22번 염색체를 찾고**, 사람이 위치를 확인한 뒤 **잠근 규칙(v6)으로 전좌 의심 여부를 판정**하고, 사진 속 염색체를 **3D 모형**으로 보여 줍니다.
 
-병원 자료 없이, 공개 정상 염색체 사진을 잘라 바꿔 붙여 만든 가상 전좌로 학습했습니다.
+- 🏥 **병원 자료 없이 학습:** 공개 정상 염색체 사진을 잘라 바꿔 붙여 만든 **가상 전좌**로 학습했습니다.
+- 🔒 **기준을 먼저 잠그고 한 번만 채점:** 판정 모델·기준·평가 코드를 SHA-256으로 잠근 뒤 처음 보는 자료로 채점했습니다.
+- 💻 **모든 분석은 내 PC에서:** 사진을 외부 서버로 보내지 않습니다.
 
-## 빠른 시작
+## ✨ 기능
+
+<table>
+<tr>
+<td width="50%" valign="top">
+
+### 1. 위치 찾기
+핵형도는 표준 배열 규칙과 번호 인식 AI로, 흩어진 중기세포는 **검출기 v5**로 9번·22번을 찾습니다. 사람이 확인하고 고칠 수 있습니다.
+
+<img src="docs/images/karyogram_3d.jpg" alt="핵형도 3D 보기에서 9번(청록)·22번(보라) 강조">
+
+</td>
+<td width="50%" valign="top">
+
+### 2. 윤곽 확인
+상자 안의 염색체를 배경과 분리합니다. 자동 윤곽이 틀리면 붓으로 고치고 다시 분석합니다.
+
+<img src="docs/images/masks.jpg" alt="9번·22번 염색체 윤곽 확인 화면">
+
+</td>
+</tr>
+<tr>
+<td width="50%" valign="top">
+
+### 3. t(9;22) 판정
+**이미지 모델 점수 + 길이 비율 점수**를 더해 잠근 기준값과 비교합니다. 결과는 의심 / 기준 미초과 / 보류 세 가지입니다.
+
+<img src="docs/images/result.jpg" alt="판정 결과 카드: t(9;22) 기준 미초과">
+
+</td>
+<td width="50%" valign="top">
+
+### 4. 3D 비교
+사진의 윤곽과 밝기로 만든 9번·22번 3D 모형을 돌려 보며 원본과 비교합니다.
+
+<img src="docs/images/model_3d.jpg" alt="9번·22번 염색체 3D 모형">
+
+</td>
+</tr>
+</table>
+
+<sub>화면 속 사진: Normal male karyotype, Wellcome Collection (CC BY 4.0).</sub>
+
+## 🚀 빠른 시작
 
 ```powershell
 git clone https://github.com/KYU-SW/SCOPE.git
 cd SCOPE
 python -m venv .venv
 .venv\Scripts\activate
-pip install torch torchvision --index-url https://download.pytorch.org/whl/cpu
+pip install torch torchvision --index-url https://download.pytorch.org/whl/cpu   # NVIDIA GPU면 cu128 휠
 pip install -r app/requirements.txt
-python app/setup_scope.py
-python app/work/serve_philadelphia_screening.py
+python app/setup_scope.py                       # 경로 맞추기 + 설치 점검
+python app/work/serve_philadelphia_screening.py # → http://127.0.0.1:8765
 ```
 
-브라우저에서 http://127.0.0.1:8765 를 엽니다.
+설치가 끝나면 `app/run_scope.bat` 더블클릭으로 다시 켤 수 있습니다. 브라우저 없이 사진 한 장만 확인하려면:
 
-NVIDIA 그래픽카드가 있으면 CUDA용 PyTorch를 설치하세요. 자세한 설치 방법, 점검 도구, 문제 해결은 **[app/README.md](app/README.md)** 에 있습니다.
+```powershell
+python app/tools/check_image.py 내사진.jpg
+# photo type: karyogram, boxes: chr9 x2, chr22 x2
+# v6: t(9;22) threshold not exceeded  (score -10.39, threshold -2.901)
+```
 
-## 성능
+<details>
+<summary><b>요구 사항 · 설치 상세 · 문제 해결</b></summary>
 
-판정 기준을 잠근 뒤, 처음 보는 자료로 한 번만 채점했습니다.
+<br>
 
-| 시험 | 결과 |
+| 항목 | 내용 |
 |---|---|
-| 처음 보는 논문 핵형도 22장 (양성 9, 정상 13) | 22장 모두 맞힘 (95% 신뢰 하한 84.6%) |
-| 중기세포 사진, 사람이 그린 위치 | 95.2% |
-| 중기세포 사진, AI가 찾은 위치 | 90.6% |
+| Python | 3.12 |
+| 그래픽카드 | 선택. NVIDIA(CUDA)면 빠르고, 없으면 CPU로 동작 |
+| 디스크 | 저장소 약 140 MB + 패키지 1~3 GB |
+| 포함하지 않은 것 | E/F 보조 지표용 기반 모델(1.2 GB, GitHub 크기 제한). 없으면 E/F만 "보류"로 나오고 v6 판정·3D는 정상 |
 
-- 중기세포 양성 사진은 모두 가상 전좌라서 탐색 단계입니다.
-- 실제 환자 중기세포와 임상 적용은 검증하지 않았습니다.
-- 잠근 기록: `app/outputs/ph_model_v6/v6_lock.json`, `app/work/locks/`. `python app/tools/verify_locks.py`로 확인할 수 있습니다.
+자세한 내용은 [app/README.md](app/README.md)를 보세요.
 
-## 저장소 구성
+</details>
 
-| 폴더 | 내용 |
+## 🧠 동작 방식
+
+```mermaid
+flowchart LR
+    A["📷 사진 업로드<br/>핵형도 · 중기세포"] --> B{"사진 종류"}
+    B -->|핵형도| C["배열 규칙 +<br/>번호 인식 AI"]
+    B -->|중기세포| D["검출기 v5<br/>(ResNet-18 기반)"]
+    C --> E["👤 위치 확인·수정"]
+    D --> E
+    E --> F["윤곽 분리<br/>밝기 → 분할 AI"]
+    F --> G["이미지 모델<br/>8가지 보기 평균"]
+    F --> H["길이 비율 모델<br/>9번·22번 면적비"]
+    G --> I(("합산 점수"))
+    H --> I
+    I -->|"≥ −2.901"| J["🟠 t(9;22) 의심<br/>전문가 검토 필요"]
+    I -->|"< −2.901"| K["🔵 기준 미초과"]
+    F --> L["🧊 3D 모형"]
+    style I fill:#1e293b,stroke:#40d6f0,color:#fff
+    style J fill:#7c2d12,stroke:#fb923c,color:#fff
+    style K fill:#0c4a6e,stroke:#38bdf8,color:#fff
+```
+
+<details>
+<summary><b>전체 시스템 아키텍처 보기</b></summary>
+<br>
+<img src="docs/images/architecture.png" alt="SCOPE 시스템 아키텍처: 사용자·웹 UI·로컬 서버·AI 분석·로컬 리소스·학습 계층">
+</details>
+
+**판정 규칙 v6**
+
+$$\text{score} = \operatorname{logit}\big(\text{CNN}_{v6}\big) + \operatorname{logit}\big(\text{LR}_{size}(r_{22}, r_{9})\big), \qquad \text{의심} \iff \text{score} \ge -2.901$$
+
+- `CNN v6`: 9·22번 쌍 이미지 모델(ResNet-18). 쌍 순서 × 상하 × 좌우 뒤집기 **8가지 보기 평균**
+- `LR size`: 짝 사이 작은 쪽/큰 쪽 면적 비율로 본 로지스틱 회귀
+- 점수는 두 모델의 근거를 더한 값이며 **확률이 아닙니다**
+
+## 📊 성능
+
+판정 기준을 잠근 뒤, 학습에 쓰지 않은 자료로 **한 번만** 채점했습니다.
+
+| 시험 | 자료 | 결과 |
+|---|---|:---:|
+| 처음 보는 논문 핵형도 | 양성 9 · 정상 13 | **22 / 22** <sub>(95% 신뢰 하한 84.6%)</sub> |
+| 중기세포 · 사람이 그린 위치 | 가상 전좌 포함 | **95.2%** |
+| 중기세포 · AI가 찾은 위치 | 가상 전좌 포함 | **90.6%** |
+| 중기세포 위치 찾기(검출기 v5) | 4개 모두 정확 | 41 / 58 |
+
+> [!NOTE]
+> 중기세포 양성 사진은 모두 가상 전좌라서 **탐색 단계**입니다. 잠금 기록은 `python app/tools/verify_locks.py`로 누구나 확인할 수 있고, GitHub Actions가 올릴 때마다 자동으로 확인합니다.
+
+## 🗂 저장소 구성
+
+```
+SCOPE/
+├── app/                     ▶ 실행되는 웹 애플리케이션
+│   ├── work/                  사이트·AI·3D 코드 (서버 시작점: serve_philadelphia_screening.py)
+│   ├── outputs/               모델 가중치(v6·v3·검출기·분할·번호 인식)와 기록
+│   ├── tools/                 verify_locks.py · check_image.py
+│   ├── setup_scope.py         설치 점검
+│   └── run_scope.bat          점검 + 서버 실행
+├── 01_제안 … 06_완료          설계 산출물
+├── 07_회의록 및 자료           회의록 · 문서 양식 · 발표 · 판넬 · 영상
+├── archive/early/            프로젝트 초기 노트북 (최종 앱과 무관)
+├── docs/images/              README 이미지
+└── .github/                  CI · 이슈 양식
+```
+
+## 🛠 기술 스택
+
+| 영역 | 사용 기술 |
 |---|---|
-| [`app/`](app/) | **실행되는 웹 애플리케이션**: 코드, 모델 가중치, 설치 스크립트 |
-| `01_제안` ~ `06_완료` | 설계 산출물 (제안서, 분석·설계서, 시험 계획·결과서, 완료 보고서, 사용자 매뉴얼) |
-| `07_회의록 및 자료` | 회의록, 문서 양식, 발표 자료, 판넬, 프로그램 영상 |
-| [`archive/early/`](archive/early/) | 프로젝트 초기(2026-10~11) 데이터 확인 노트북. 최종 앱과는 무관합니다 |
+| AI | PyTorch · torchvision (ResNet-18 판정 모델·검출기) · timm · scikit-learn |
+| 영상 처리 | NumPy · SciPy · Pillow |
+| 서버 | Python 표준 `http.server` (외부 프레임워크 없음, 로컬 전용) |
+| 화면 · 3D | HTML · CSS · JavaScript · WebGL (외부 3D 라이브러리 없이 직접 구현) |
+| 품질 | SHA-256 잠금 · GitHub Actions |
 
-## 팀
+## 📑 설계 문서
 
-| 역할 | 이름 | 담당 산출물 |
-|---|---|---|
-| PM | 고나연 | 제안서, 개발계획, 형상·산출물 관리, 완료 보고서 |
-| QA | 강인호 | 품질관리, 요구사항, 위험관리, 단위·통합 시험 |
-| ENG | 김승준 | 기본·상세 설계, 구현, 소스코드 문서, 사용자 매뉴얼 |
+| 단계 | 산출물 |
+|---|---|
+| 01 제안 | [주제제안서](01_제안/1.1%20주제제안서) · [개발계획서](01_제안/1.2%20개발계획서) · [로고선정서](01_제안/1.3%20로고선정서) |
+| 02 분석 | [형상관리계획서](02_분석/2.1%20형상관리계획서) · [품질관리계획서](02_분석/2.2%20품질관리계획서) · [요구사항분석서](02_분석/2.3%20요구사항분석서) · [위험관리계획서](02_분석/2.4%20위험관리계획서) · [위험분석서](02_분석/2.5%20위험분석서) · [요구사항심사서](02_분석/2.6%20요구사항심사서) · [산출물관리계획서](02_분석/2.7%20산출물관리계획서) |
+| 03 설계 | [기본설계서](03_설계/3.1%20기본설계서) · [상세설계서](03_설계/3.2%20상세설계서) |
+| 04 구현 | [단위시험계획서](04_구현/4.1%20단위시험계획서) · [통합시험계획서](04_구현/4.2%20통합시험계획서) · [소스코드문서관리서](04_구현/4.3%20소스코드문서관리서) |
+| 05 시험 | [단위시험결과서](05_시험/5.1%20단위시험결과서) · [통합시험결과서](05_시험/5.2%20통합시험결과서) |
+| 06 완료 | [개발완료보고서](06_완료/6.1%20개발완료보고서) · [사용자 매뉴얼](06_완료/6.2%20사용자메뉴얼) |
 
-## 버전
+## 👥 팀
 
-| 버전 | 날짜 | 내용 |
-|---|---|---|
-| v1.0.0 | 2026-12-13 | 성과전시회 최종 버전. 판정 규칙 v6, 중기세포 검출기 v5, 3D 비교. 받아서 바로 실행되도록 모델 가중치와 설치 스크립트 포함 |
+<div align="center">
 
-## 학습 자료와 라이선스
+| <img src="https://img.shields.io/badge/PM-고나연-40d6f0?style=for-the-badge" alt="PM 고나연"> | <img src="https://img.shields.io/badge/QA-강인호-a78bfa?style=for-the-badge" alt="QA 강인호"> | <img src="https://img.shields.io/badge/ENG-김승준-fb923c?style=for-the-badge" alt="ENG 김승준"> |
+|:---:|:---:|:---:|
+| 기획 · 일정 · 형상/산출물 관리<br>완료 보고 | 품질 · 요구사항 · 위험 관리<br>단위/통합 시험 | 설계 · AI · 웹 · 3D 구현<br>소스코드 문서 · 사용자 매뉴얼 |
 
-- **TVG 중기세포 데이터셋(CC BY-SA 4.0):** 위치 찾기 AI 학습과 가상 전좌 생성에 썼습니다.
-- **공개 논문 속 핵형도 그림 112건:** 판정 모델 v6 미세조정에 썼습니다. 그림 자체는 재배포하지 않습니다.
-- 모델 가중치는 수업 프로젝트의 연구·교육용 결과물로 공개합니다. 다른 용도로 쓰기 전에 각 자료의 이용 조건을 확인하세요.
-- 저장소 코드의 라이선스는 아직 정하지 않았습니다.
+**2026-2학기 융합설계및프로젝트Ⅱ · SCOPE조**
+
+</div>
+
+## 📜 변경 기록 · 출처
+
+- 버전별 변경 사항: [CHANGELOG.md](CHANGELOG.md)
+- **TVG 중기세포 데이터셋 (CC BY-SA 4.0):** 위치 찾기 AI 학습과 가상 전좌 생성에 사용
+- **공개 논문 속 핵형도 그림 112건:** 판정 모델 v6 미세조정에 사용. 그림 자체는 재배포하지 않습니다
+- **README 화면 속 사진:** Normal male karyotype, Wellcome Collection (CC BY 4.0)
+- 모델 가중치는 수업 프로젝트의 연구·교육용 결과물로 공개합니다. 다른 용도로 쓰기 전에 각 자료의 이용 조건을 확인하세요. 코드 라이선스는 아직 정하지 않았습니다.
+
+<div align="center"><sub>Made with 🧬 by SCOPE조</sub></div>
