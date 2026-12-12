@@ -19,7 +19,7 @@
 
 <br>
 
-<img src="docs/images/demo.gif" alt="SCOPE 사용 흐름: 사진 업로드 → 위치 찾기 → 3D 확인 → 윤곽 확인 → 판정 → 3D 모형" width="88%">
+<img src="docs/images/demo.gif" alt="SCOPE 사용 흐름: 화면 → 사진 선택 → 위치 찾기(3D) → 위치 확인 → 윤곽 확인 → 판정 → 3D 모형" width="88%">
 
 </div>
 
