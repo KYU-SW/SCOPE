@@ -1,7 +1,9 @@
-# SCOPE 실행에 필요한 패키지 (개발 PC 기준 버전, Python 3.12.15)
-# PyTorch는 그래픽카드에 맞는 것을 먼저 설치하세요. 예 (NVIDIA, CUDA 12.8):
+# Packages needed to run SCOPE (versions from the development PC, Python 3.12).
+# Comments are kept in English so that older pip on Korean Windows (cp949) can read this file.
+# Install PyTorch for your hardware first. NVIDIA GPU (CUDA 12.8):
 #   pip install torch==2.11.0 torchvision==0.26.0 --index-url https://download.pytorch.org/whl/cu128
-# 그래픽카드가 없으면 그냥 pip install torch torchvision (CPU, 느림)
+# No GPU (CPU, slower):
+#   pip install torch torchvision --index-url https://download.pytorch.org/whl/cpu
 torch>=2.5
 torchvision>=0.20
 timm==1.0.7
@@ -12,5 +14,5 @@ scikit-learn==1.9.1
 pandas>=2.2
 matplotlib>=3.8
 
-# 연구·학습용 스크립트에만 필요 (사이트 실행에는 불필요):
+# Research and training scripts only (not needed to run the site):
 #   pip install tqdm ipython playwright

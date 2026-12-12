@@ -75,13 +75,13 @@ SCOPE는 이 과정을 돕는 웹 애플리케이션입니다. 사진 한 장을
 ### 4. 3D 비교
 사진의 윤곽과 밝기로 만든 9번·22번 3D 모형을 돌려 보며 원본과 비교합니다.
 
-<img src="docs/images/model_3d.jpg" alt="9번·22번 염색체 3D 모형">
+<img src="docs/images/model_3d.jpg" alt="CML 핵형도 사진으로 만든 9번·22번 염색체 3D 모형">
 
 </td>
 </tr>
 </table>
 
-<sub>화면 속 사진: Normal male karyotype, Wellcome Collection (CC BY 4.0).</sub>
+<sub>화면 속 사진: Normal male 46,XY human karyotype (1~3번), Chronic myeloid leukaemia karyotype 9;22 (4번 3D 모형). 모두 Wessex Reg. Genetics Centre, Wellcome Collection (CC BY 4.0).</sub>
 
 ## 🚀 빠른 시작
 
@@ -228,7 +228,7 @@ SCOPE/
 - 버전별 변경 사항: [CHANGELOG.md](CHANGELOG.md)
 - **TVG 중기세포 데이터셋 (CC BY-SA 4.0):** 위치 찾기 AI 학습과 가상 전좌 생성에 사용
 - **공개 논문 속 핵형도 그림 112건:** 판정 모델 v6 미세조정에 사용. 그림 자체는 재배포하지 않습니다
-- **README 화면 속 사진:** Normal male karyotype, Wellcome Collection (CC BY 4.0)
+- **README 화면 속 사진 (CC BY 4.0, Wessex Reg. Genetics Centre, Wellcome Collection):** [Normal male 46,XY human karyotype](https://wellcomecollection.org/works/zd7rdetc) · [Chronic myeloid leukaemia karyotype 9;22](https://wellcomecollection.org/works/t4dsq2x7) (3D 모형 그림. 이 사진은 자동 위치 찾기가 되지 않아 사이트의 "평면에서 위치 고치기"로 위치를 표시함)
 - 모델 가중치는 수업 프로젝트의 연구·교육용 결과물로 공개합니다. 다른 용도로 쓰기 전에 각 자료의 이용 조건을 확인하세요. 코드 라이선스는 아직 정하지 않았습니다.
 
 <div align="center"><sub>Made with 🧬 by SCOPE조</sub></div>
