@@ -1,0 +1,19 @@
+# Python
+__pycache__/
+*.pyc
+.venv/
+venv/
+
+# created by app/setup_scope.py on each machine
+app/outputs/.scope_root.json
+# optional 1.2 GB E/F base classifier (not distributed)
+app/external/
+# local annotation drafts
+app/outputs/annotations/
+
+# OS / editor
+Thumbs.db
+.DS_Store
+.vscode/
+.idea/
+~$*
