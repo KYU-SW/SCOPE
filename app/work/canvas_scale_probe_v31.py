@@ -14,7 +14,7 @@ Results go to a NEW folder outputs/canvas_scale_probe_v31/<stamp>. They are a se
 table and must not replace or be pooled with the primary comparison.
 
 Jupyter (GPU, user-run):
-    import sys; sys.path.insert(0, r'C:\\Users\\sdfg0\\Documents\\Codex\\2026-11-04\\rmw\\work')
+    import sys; sys.path.insert(0, 'app/work')   # from the repository root
     import canvas_scale_probe_v31 as p
     p.plan()                    # no model: lists sides per source, checks masks
     report, folder = p.run()    # loads frozen encoder + fixed E/F heads, scores, saves
@@ -147,9 +147,10 @@ def run():
     plan_json = json.loads(PLAN.read_text(encoding="utf8"))
     heads = {}
     for name, h in plan_json["heads"].items():
-        if _sha(h["path"]) != h["sha256"]:
+        from scope_paths import resolve
+        if _sha(resolve(h["path"])) != h["sha256"]:
             raise ValueError("Fixed head changed: "+name)
-        with np.load(h["path"], allow_pickle=False) as f:
+        with np.load(resolve(h["path"]), allow_pickle=False) as f:
             heads[name] = {k: f[k].copy() for k in f.files}
         if float(heads[name]["threshold"]) != h["threshold"]:
             raise ValueError("Threshold changed: "+name)

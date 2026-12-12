@@ -23,3 +23,10 @@ def chromosome_ai():
 
 def encoder_path():
     return chromosome_ai() / ENCODER_REL
+
+
+def resolve(path):
+    """Path stored in a record file -> real path. Records store paths relative to app/ (forward slashes);
+    absolute paths are used as they are."""
+    path = Path(str(path))
+    return path if path.is_absolute() else ROOT / path

@@ -1,6 +1,6 @@
 """SCOPE E/F screening for one uploaded photo, with framing range and review status (Claude, 2026-11-25).
 
-AI-side module for the site (Codex wires it into the server; this file does not touch site code).
+AI-side module for the site (E/F auxiliary screening; the server calls it through scope_site_api).
 Fixed E/F heads and thresholds only - no thresholds are changed, G is not used (v35 evaluation: no improvement).
 Response contract: outputs/G_framing_training_plan_v35.md §8 (one object per model, framing range over V views).
 
@@ -41,9 +41,10 @@ class Engine:
         self.heads, self.policy = {}, {}
         for name in MODELS:
             h = plan["heads"][name]
-            if _sha(h["path"]) != h["sha256"]:
+            from scope_paths import resolve
+            if _sha(resolve(h["path"])) != h["sha256"]:
                 raise ValueError("Fixed head changed: "+name)
-            with np.load(h["path"], allow_pickle=False) as f:
+            with np.load(resolve(h["path"]), allow_pickle=False) as f:
                 self.heads[name] = {k: f[k].copy() for k in f.files}
             if float(self.heads[name]["threshold"]) != h["threshold"]:
                 raise ValueError("Threshold changed: "+name)

@@ -41,7 +41,8 @@ def run(comparison_folder):
     model_folder = Path(baseline["segmentation_folder"])
     if sha256(model_folder/"best.pt") != baseline["segmentation_checkpoint_sha256"]:
         raise ValueError("Segmentation checkpoint changed")
-    encoder_path = Path(r"C:\chromosome_ai\tvg_stage2\models\number_652_dual_finetune_v1\best.pth")
+    import scope_paths
+    encoder_path = scope_paths.encoder_path()
     if sha256(encoder_path) != baseline["encoder_checkpoint_sha256"]:
         raise ValueError("Image encoder changed")
     with np.load(comparison_folder / "learned_head.npz", allow_pickle=False) as stream:

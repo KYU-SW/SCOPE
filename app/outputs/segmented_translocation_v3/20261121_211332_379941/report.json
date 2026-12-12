@@ -2,7 +2,7 @@
   "purpose": "matched_synthetic_exchange_development_comparison",
   "seed": 42,
   "limit_per_partition": null,
-  "segmentation_folder": "C:\\Users\\sdfg0\\Documents\\Codex\\2026-11-04\\rmw\\outputs\\box_mask_v1\\20261121_202118_857812",
+  "segmentation_folder": "outputs/box_mask_v1/20261121_202118_857812",
   "segmentation_checkpoint_sha256": "c8f7b51a59c52785e97fd07c2d37afcab8e7a79974341d3cbf6b3af331694297",
   "encoder_checkpoint_sha256": "771fe3974c29c154d774fadd5a17a43e0fa63a67c106ac72397466e15cb0f23d",
   "protected_segmentation_source_hashes": [

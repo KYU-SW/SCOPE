@@ -10,7 +10,9 @@ from scipy.sparse import csr_matrix
 from scipy.sparse.csgraph import dijkstra
 
 
-project = Path(r"C:\chromosome_ai")
+import scope_paths  # noqa: E402
+
+project = scope_paths.chromosome_ai()
 data_root = project / "philadelphia_data"
 output = Path(__file__).parent / "chromosome_3d_data.json"
 

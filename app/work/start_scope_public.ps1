@@ -4,8 +4,9 @@
 # 서버는 여전히 127.0.0.1 에서만 듣고, Tailscale 이 https 주소로 받은 요청만 넘겨준다.
 $ErrorActionPreference = "Stop"
 $ts = "C:\Program Files\Tailscale\tailscale.exe"
-$py = "C:\Users\sdfg0\anaconda3\envs\chromosome\python.exe"
 $root = Split-Path -Parent $PSScriptRoot
+$venv = Join-Path (Split-Path -Parent $root) ".venv\Scripts\python.exe"
+$py = if (Test-Path $venv) { $venv } else { "python" }
 
 $name = ((& $ts status --json | ConvertFrom-Json).Self.DNSName).TrimEnd(".")
 $env:SCOPE_PUBLIC_ORIGIN = "https://$name"

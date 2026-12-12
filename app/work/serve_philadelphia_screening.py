@@ -130,7 +130,14 @@ class Handler(BaseHTTPRequestHandler):
             self.send_error(404)
             return
         if self.path == "/example":
-            page = (OUTPUTS / "wellcome-candidate-review.html").read_text(encoding="utf-8")
+            example = OUTPUTS / "wellcome-candidate-review.html"
+            if not example.exists():  # reference-case page uses photos that are not redistributed with the repository
+                note = ('<!doctype html><meta charset="utf-8"><title>SCOPE</title><p style="font:16px sans-serif;padding:32px">'
+                        '참고 사례 화면은 재배포할 수 없는 사진을 써서 이 저장소에 포함하지 않았습니다. '
+                        '<a href="/">← 사진 분석으로</a></p>')
+                self.send(404, note.encode("utf-8"), "text/html; charset=utf-8")
+                return
+            page = example.read_text(encoding="utf-8")
             page = page.replace('<main class="shell">', '<main class="shell"><p style="padding-top:16px"><a href="/">← 사진 분석으로</a></p>', 1)
             self.send(200, page.encode("utf-8"), "text/html; charset=utf-8")
             return
@@ -215,8 +222,9 @@ def warm_up():
 if __name__ == "__main__":
     import threading
     threading.Thread(target=warm_up, daemon=True).start()
-    with ThreadingHTTPServer(("127.0.0.1", 8765), Handler) as server:
-        print("Open http://127.0.0.1:8765", flush=True)
+    port = int(os.environ.get("SCOPE_PORT", "8765"))
+    with ThreadingHTTPServer(("127.0.0.1", port), Handler) as server:
+        print(f"Open http://127.0.0.1:{port}", flush=True)
         if os.environ.get("SCOPE_PUBLIC_ORIGIN"):
             print("Public address allowed:", os.environ["SCOPE_PUBLIC_ORIGIN"], flush=True)
         server.serve_forever()

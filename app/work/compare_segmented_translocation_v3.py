@@ -169,7 +169,7 @@ def run(segmentation_folder, seed=42, limit=None):
     report = {"purpose": "matched_synthetic_exchange_development_comparison", "seed": seed,
               "limit_per_partition": limit, "segmentation_folder": str(Path(segmentation_folder).resolve()),
               "segmentation_checkpoint_sha256": sha256(Path(segmentation_folder)/"best.pt"),
-              "encoder_checkpoint_sha256": sha256(Path(r"C:\chromosome_ai\tvg_stage2\models\number_652_dual_finetune_v1\best.pth")),
+              "encoder_checkpoint_sha256": sha256(__import__("scope_paths").encoder_path()),
               "protected_segmentation_source_hashes": sorted(protected), "source_hashes": hashes,
               "duplicates": duplicates, "source_counts": {k: len(v) for k, v in groups.items()},
               "attempted_source_counts": {k: len(v[2]) for k, v in material.items()},

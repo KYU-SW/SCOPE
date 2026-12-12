@@ -10,7 +10,7 @@ and synthetic_pair_v2.images (their SHA256 is recorded) so the canvases match wh
 fixed E/F pipeline received, without importing the model stack.
 
 Jupyter:
-    import sys; sys.path.insert(0, r'C:\\Users\\sdfg0\\Documents\\Codex\\2026-11-04\\rmw\\work')
+    import sys; sys.path.insert(0, 'app/work')   # from the repository root
     import input_quality_v29 as q; report, folder = q.run(); q.show(folder)
 """
 import hashlib

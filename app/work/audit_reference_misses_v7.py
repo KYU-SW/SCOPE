@@ -40,13 +40,15 @@ def run(training_folder):
     training = json.loads((training_folder/"report.json").read_text())
     if training["limit_training_sources"] is not None:
         raise ValueError("Use the full v6 run")
-    expansion_folder = Path(training["input_expansion"])
+    from scope_paths import resolve  # records store paths relative to app/
+    expansion_folder = resolve(training["input_expansion"])
     expansion = json.loads((expansion_folder/"report.json").read_text())
-    baseline = json.loads((Path(expansion["input_comparison"])/"report.json").read_text())
-    segmentation = Path(baseline["segmentation_folder"])
+    baseline = json.loads((resolve(expansion["input_comparison"])/"report.json").read_text())
+    segmentation = resolve(baseline["segmentation_folder"])
     if sha256(segmentation/"best.pt") != training["segmentation_checkpoint_sha256"]:
         raise ValueError("Segmentation model changed")
-    encoder_path = Path(r"C:\chromosome_ai\tvg_stage2\models\number_652_dual_finetune_v1\best.pth")
+    import scope_paths
+    encoder_path = scope_paths.encoder_path()
     if sha256(encoder_path) != training["encoder_checkpoint_sha256"]:
         raise ValueError("Image encoder changed")
     with np.load(training_folder/f"{MODEL}_head.npz", allow_pickle=False) as f:

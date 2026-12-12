@@ -11,23 +11,23 @@ import json
 import sys
 from pathlib import Path
 
-APP = Path(__file__).resolve().parents[1]
+REPO = Path(__file__).resolve().parents[2]
 
 CHECKS = {
-    "outputs/ph_model_v6/v6_lock.json": {
-        "model": "outputs/ph_model_v6/20261128_135740/best.pt",
-        "decision": "outputs/ph_model_v6/20261128_135740/frozen_decision.json",
-        "mask_code": "work/ph_holdout_masks.py",
-        "eval_code": "work/ph_eval_v1.py",
+    "app/outputs/ph_model_v6/v6_lock.json": {
+        "model": "app/outputs/ph_model_v6/20261128_135740/best.pt",
+        "decision": "app/outputs/ph_model_v6/20261128_135740/frozen_decision.json",
+        "mask_code": "app/work/ph_holdout_masks.py",
+        "eval_code": "app/work/ph_eval_v1.py",
     },
-    "work/locks/fresh3_lock.json": {
-        "v6_model": "outputs/ph_model_v6/20261128_135740/best.pt",
-        "v6_decision": "outputs/ph_model_v6/20261128_135740/frozen_decision.json",
-        "v3_model": "outputs/ph_model_v3/20261127_213000/best.pt",
-        "v3_decision": "outputs/ph_model_v3/20261127_213000/frozen_decision.json",
-        "mask_code": "work/ph_holdout_masks.py",
-        "box_code": "work/ph_fresh2_boxes.py",
-        "eval_code": "work/ph_fresh3_eval.py",
+    "app/work/locks/fresh3_lock.json": {
+        "v6_model": "app/outputs/ph_model_v6/20261128_135740/best.pt",
+        "v6_decision": "app/outputs/ph_model_v6/20261128_135740/frozen_decision.json",
+        "v3_model": "app/outputs/ph_model_v3/20261127_213000/best.pt",
+        "v3_decision": "app/outputs/ph_model_v3/20261127_213000/frozen_decision.json",
+        "mask_code": "app/work/ph_holdout_masks.py",
+        "box_code": "research/judgement_v6/ph_fresh2_boxes.py",
+        "eval_code": "research/judgement_v6/ph_fresh3_eval.py",
     },
 }
 
@@ -43,9 +43,9 @@ def sha256(path):
 def main():
     failed = 0
     for lock, fields in CHECKS.items():
-        record = json.loads((APP / lock).read_text(encoding="utf8"))
+        record = json.loads((REPO / lock).read_text(encoding="utf8"))
         for key, rel in fields.items():
-            path = APP / rel
+            path = REPO / rel
             if not path.exists():
                 print(f"MISSING  {rel}  ({lock}:{key})")
                 failed += 1

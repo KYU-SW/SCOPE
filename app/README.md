@@ -38,10 +38,7 @@ pip install -r app/requirements.txt
 python app/setup_scope.py
 ```
 
-`setup_scope.py`가 하는 일:
-- 기록 파일(JSON)에 남아 있는 개발 PC 경로를 이 폴더 기준으로 바꿉니다. 폴더를 옮기면 다시 실행하세요.
-- 필요한 모델 파일이 모두 있는지 확인합니다.
-- 그래픽카드 사용 여부와 E/F 보조 지표용 기반 모델이 있는지 알려 줍니다.
+`setup_scope.py`는 필요한 모델 파일이 모두 있는지, 그래픽카드와 E/F 보조 지표용 기반 모델이 있는지 알려 줍니다. 기록 파일의 경로는 `app/` 기준 상대 경로라서 폴더를 옮겨도 다시 할 일이 없습니다.
 
 ## 실행
 
@@ -49,7 +46,7 @@ python app/setup_scope.py
 python app/work/serve_philadelphia_screening.py
 ```
 
-브라우저에서 http://127.0.0.1:8765 를 엽니다. 설치 점검과 서버 실행을 한 번에 하려면 `app/run_scope.bat`을 더블클릭해도 됩니다.
+브라우저에서 http://127.0.0.1:8765 를 엽니다. 다른 포트를 쓰려면 `$env:SCOPE_PORT = "8800"`처럼 지정합니다. 설치 점검과 서버 실행을 한 번에 하려면 `app/run_scope.bat`을 더블클릭해도 됩니다.
 
 - 서버를 켠 뒤 모델을 다 불러올 때까지 30초쯤 걸립니다.
 - 사이트는 이 PC(127.0.0.1)에서만 열립니다. 올린 사진은 저장하지 않습니다.
@@ -66,19 +63,19 @@ python app/tools/check_image.py 내사진.jpg
 |---|---|
 | `python app/tools/verify_locks.py` | 판정 모델 v6·v3 가중치, 판정 기준, 평가 코드가 잠근 기록(SHA-256)과 같은지 확인. PyTorch 없이 실행 |
 | `python app/tools/check_image.py <사진>` | 사이트와 같은 순서(위치 찾기 → v6 판정)로 사진 한 장 확인 |
-| `python app/work/test_scope_site_api.py` | 사이트 API 시험(개발 PC용. 시험 사진 경로를 맞춰야 함) |
+| `python -m pytest` | 자동 시험: 잠금, 기록 경로, 사이트 API(실제 모델로 합성 사진 판정), 서버 화면. `pip install pytest` 필요 |
 
-GitHub에 올릴 때마다 `.github/workflows/check.yml`이 코드 문법 검사와 잠금 확인을 자동으로 돌립니다.
+GitHub에 올릴 때마다 `.github/workflows/check.yml`이 문법 검사, 잠금 확인, CPU 종단 간 시험을 자동으로 돌립니다.
 
 ## 폴더 구조
 
 ```
 app/
-├── setup_scope.py        설치 점검·경로 맞추기
+├── setup_scope.py        설치 점검
 ├── run_scope.bat         점검 + 서버 실행
 ├── requirements.txt
 ├── tools/                점검 도구
-├── work/                 사이트·AI·3D 코드 (현재 버전과 구버전 분류: work/README.md)
+├── work/                 사이트가 실제로 쓰는 코드 (파일 설명: work/README.md, 연구 코드는 ../research/)
 │   ├── serve_philadelphia_screening.py   서버 시작점
 │   ├── scope_site_api.py                 요청 검사·분석 실행
 │   ├── scope_ph_v6.py                    판정 규칙 v6
@@ -105,6 +102,6 @@ app/
 | 증상 | 해결 |
 |---|---|
 | `setup_scope.py`가 "필요한 파일이 없습니다" | 저장소를 zip이 아니라 `git clone`으로 받았는지, 받는 중 끊기지 않았는지 확인 |
-| 잠금 검사 실패(`CHANGED`) | 파일이 바뀐 것. Windows에서 줄바꿈이 바뀌었으면 `git checkout -- app`으로 되돌림 |
-| 8765 포트 사용 중 | 이미 켜 둔 서버를 끄거나 PC를 다시 시작 |
+| 잠금 검사 실패(`CHANGED`) | 파일이 바뀐 것. Windows에서 줄바꿈이 바뀌었으면 `git checkout -- app research`로 되돌림 |
+| 8765 포트 사용 중 | 이미 켜 둔 서버를 끄거나 `SCOPE_PORT`로 다른 포트 지정 |
 | 분석이 아주 느림 | 그래픽카드 없이 CPU로 도는 중. 정상 동작 |

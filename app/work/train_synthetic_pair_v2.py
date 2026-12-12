@@ -112,7 +112,7 @@ def evaluate(x, rows, scaler, classifier, threshold):
 
 def reference_cases():
     paths = {
-        "T922_CML": Path(r"C:\chromosome_ai\philadelphia_data\reference_images\T922_CML.jpg"),
+        "T922_CML": __import__("scope_paths").chromosome_ai() / "philadelphia_data/reference_images/T922_CML.jpg",
         "CELL_Atlas_CML": ROOT / "work/cell_atlas_cml_partial.jpg",
         "CELL_Atlas_ALL": ROOT / "work/cell_atlas_all_partial.jpg",
         "Mroczkowska_2022_patient": ROOT / "work/mroczkowska2022_figure1.png",
@@ -123,8 +123,8 @@ def reference_cases():
     for row in pilot["results"]:
         name = row["case"]
         result.setdefault(name, {"path": paths[name], "boxes": {}})["boxes"][row["chromosome"]] = row["input_boxes_xyxy"]
-    metadata = json.loads(Path(r"C:\chromosome_ai\philadelphia_data\crops\Wellcome_B0000302\crop_metadata.json").read_text(encoding="utf8"))
-    result["Wellcome"] = {"path": Path(r"C:\chromosome_ai\philadelphia_data\reference_images\wellcome_B0000302.jpg"),
+    metadata = json.loads((__import__("scope_paths").chromosome_ai() / "philadelphia_data/crops/Wellcome_B0000302/crop_metadata.json").read_text(encoding="utf8"))
+    result["Wellcome"] = {"path": __import__("scope_paths").chromosome_ai() / "philadelphia_data/reference_images/wellcome_B0000302.jpg",
                           "boxes": {n: [r["box_xyxy"] for r in metadata["crops"] if r["chromosome"] == n]
                                     for n in ("9", "22")}}
     return result
@@ -169,7 +169,8 @@ def run(seed=42, limit=None, evaluate_real=True):
     calibration_count = max(2, round(len(train)*.20))
     groups = {"fit": train[calibration_count:], "calibration": train[:calibration_count],
               "validation": cases["validation"]}
-    checkpoint = Path(r"C:\chromosome_ai\tvg_stage2\models\number_652_dual_finetune_v1\best.pth")
+    import scope_paths
+    checkpoint = scope_paths.encoder_path()
     checkpoint_sha = sha256(checkpoint)
     encoder = ImageFeatures()
     print("Frozen encoder:", encoder.device, "| original photos:", {k: len(v) for k, v in groups.items()}, flush=True)

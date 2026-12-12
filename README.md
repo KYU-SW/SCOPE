@@ -7,7 +7,8 @@
 **염색체 사진 한 장에서 t(9;22) 필라델피아 전좌를 찾아 보여 주는 판독 보조 웹 시제품**
 
 [![check](https://github.com/KYU-SW/SCOPE/actions/workflows/check.yml/badge.svg)](https://github.com/KYU-SW/SCOPE/actions/workflows/check.yml)
-[![release](https://img.shields.io/badge/release-v1.0.0-40d6f0)](https://github.com/KYU-SW/SCOPE/releases/tag/v1.0.0)
+[![release](https://img.shields.io/badge/release-v1.1.0-40d6f0)](https://github.com/KYU-SW/SCOPE/releases/tag/v1.1.0)
+![tests](https://img.shields.io/badge/tests-pytest%20%C2%B7%20CPU-0A9EDC?logo=pytest&logoColor=white)
 ![python](https://img.shields.io/badge/Python-3.12-3776AB?logo=python&logoColor=white)
 ![pytorch](https://img.shields.io/badge/PyTorch-2.x-EE4C2C?logo=pytorch&logoColor=white)
 ![webgl](https://img.shields.io/badge/3D-WebGL-990000?logo=webgl&logoColor=white)
@@ -91,11 +92,11 @@ python -m venv .venv
 .venv\Scripts\activate
 pip install torch torchvision --index-url https://download.pytorch.org/whl/cpu   # NVIDIA GPU면 cu128 휠
 pip install -r app/requirements.txt
-python app/setup_scope.py                       # 경로 맞추기 + 설치 점검
+python app/setup_scope.py                       # 설치 점검
 python app/work/serve_philadelphia_screening.py # → http://127.0.0.1:8765
 ```
 
-설치가 끝나면 `app/run_scope.bat` 더블클릭으로 다시 켤 수 있습니다. 브라우저 없이 사진 한 장만 확인하려면:
+설치가 끝나면 `app/run_scope.bat` 더블클릭으로 다시 켤 수 있습니다. 시험은 `pip install pytest` 후 `python -m pytest`로 돌립니다. 브라우저 없이 사진 한 장만 확인하려면:
 
 ```powershell
 python app/tools/check_image.py 내사진.jpg
@@ -167,18 +168,21 @@ $$\text{score} = \operatorname{logit}\big(\text{CNN}_{v6}\big) + \operatorname{l
 | 중기세포 위치 찾기(검출기 v5) | 4개 모두 정확 | 41 / 58 |
 
 > [!NOTE]
-> 중기세포 양성 사진은 모두 가상 전좌라서 **탐색 단계**입니다. 잠금 기록은 `python app/tools/verify_locks.py`로 누구나 확인할 수 있고, GitHub Actions가 올릴 때마다 자동으로 확인합니다.
+> 중기세포 양성 사진은 모두 가상 전좌라서 **탐색 단계**입니다. 잠금 기록은 `python app/tools/verify_locks.py`로 누구나 확인할 수 있습니다. GitHub Actions는 올릴 때마다 잠금 확인과 함께, CPU에서 실제 모델을 돌리는 종단 간 시험(`tests/`)을 실행합니다.
 
 ## 🗂 저장소 구성
 
 ```
 SCOPE/
 ├── app/                     ▶ 실행되는 웹 애플리케이션
-│   ├── work/                  사이트·AI·3D 코드 (서버 시작점: serve_philadelphia_screening.py)
+│   ├── work/                  사이트가 실제로 쓰는 코드만 (서버 시작점: serve_philadelphia_screening.py)
 │   ├── outputs/               모델 가중치(v6·v3·검출기·분할·번호 인식)와 기록
 │   ├── tools/                 verify_locks.py · check_image.py
 │   ├── setup_scope.py         설치 점검
 │   └── run_scope.bat          점검 + 서버 실행
+├── tests/                   자동 시험 (pytest: 잠금 · API · 서버)
+├── research/                학습 · 평가 · 자료 수집 코드 (보관용, 실행에는 불필요)
+├── pyproject.toml           패키지 정보 · 시험 설정
 ├── 01_제안 … 06_완료          설계 산출물
 ├── 07_회의록 및 자료           회의록 · 문서 양식 · 발표 · 판넬 · 영상
 ├── archive/early/            프로젝트 초기 노트북 (최종 앱과 무관)
@@ -194,7 +198,7 @@ SCOPE/
 | 영상 처리 | NumPy · SciPy · Pillow |
 | 서버 | Python 표준 `http.server` (외부 프레임워크 없음, 로컬 전용) |
 | 화면 · 3D | HTML · CSS · JavaScript · WebGL (외부 3D 라이브러리 없이 직접 구현) |
-| 품질 | SHA-256 잠금 · GitHub Actions |
+| 품질 | SHA-256 잠금 · pytest 종단 간 시험 · GitHub Actions |
 
 ## 📑 설계 문서
 

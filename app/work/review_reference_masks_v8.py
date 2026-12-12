@@ -21,12 +21,13 @@ DEFAULT_AUDIT = ROOT / 'outputs/reference_miss_audit_v7/20261122_001952_641349'
 
 
 def context(audit_folder):
-    audit = json.loads((Path(audit_folder)/'report.json').read_text())
-    training_folder = Path(audit['input_training'])
+    from scope_paths import resolve  # records store paths relative to app/
+    audit = json.loads((resolve(audit_folder)/'report.json').read_text())
+    training_folder = resolve(audit['input_training'])
     training = json.loads((training_folder/'report.json').read_text())
-    expansion = json.loads((Path(training['input_expansion'])/'report.json').read_text())
-    baseline = json.loads((Path(expansion['input_comparison'])/'report.json').read_text())
-    segmentation = Path(baseline['segmentation_folder'])
+    expansion = json.loads((resolve(training['input_expansion'])/'report.json').read_text())
+    baseline = json.loads((resolve(expansion['input_comparison'])/'report.json').read_text())
+    segmentation = resolve(baseline['segmentation_folder'])
     if sha256(segmentation/'best.pt') != training['segmentation_checkpoint_sha256']:
         raise ValueError('Segmentation checkpoint changed')
     from scope_paths import encoder_path

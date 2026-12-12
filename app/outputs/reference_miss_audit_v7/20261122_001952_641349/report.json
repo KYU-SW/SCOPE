@@ -1,5 +1,5 @@
 {
-  "input_training": "C:\\Users\\sdfg0\\Documents\\Codex\\2026-11-04\\rmw\\outputs\\invariant_training_v6\\20261121_235210_475417",
+  "input_training": "outputs/invariant_training_v6/20261121_235210_475417",
   "model": "E_length_negative_shape_positive",
   "head_sha256": "825b79cd57791c7b0d76a6e050d4c181b824cedce33e1b892d1268323b9b3b71",
   "threshold": -0.025905132293701172,

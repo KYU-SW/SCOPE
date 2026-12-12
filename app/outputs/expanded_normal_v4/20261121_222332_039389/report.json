@@ -2,8 +2,8 @@
   "purpose": "expanded_normal_controls_development_ablation",
   "seed": 42,
   "limit_additional_per_partition": null,
-  "input_comparison": "C:\\Users\\sdfg0\\Documents\\Codex\\2026-11-04\\rmw\\outputs\\segmented_translocation_v3\\20261121_211332_379941",
-  "input_normal37": "C:\\Users\\sdfg0\\Documents\\Codex\\2026-11-04\\rmw\\outputs\\normal37_fixed_v3\\20261121_215457_451300",
+  "input_comparison": "outputs/segmented_translocation_v3/20261121_211332_379941",
+  "input_normal37": "outputs/normal37_fixed_v3/20261121_215457_451300",
   "protected_source_hashes": [
     "26eec553b8fb5f99b98420043622745c6d9077c75ca011fd1804e3d4b6a028c2",
     "351f9ed404cca614cde1f2531d3bd36bc9fca443796fe80349e115862dc2f422",

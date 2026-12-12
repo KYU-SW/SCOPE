@@ -5,19 +5,19 @@
 """
 import os
 import sys
+from pathlib import Path
 from playwright.sync_api import sync_playwright
 
 URL = os.environ.get("SCOPE_DEMO_URL", "http://127.0.0.1:8765/")
 SPEED = float(sys.argv[1]) if len(sys.argv) > 1 else 1.0
 TEST = os.environ.get("SCOPE_DEMO_TEST") == "1"  # 숨은 창으로 빠르게 점검
-CASES = [
-    ("양성 예시 핵형도 (학습에 쓴 참조 사진)", r"C:\chromosome_ai\philadelphia_data\reference_images\T922_CML.jpg", "karyogram"),
-    ("정상 핵형도 (Wellcome Collection, CC BY 4.0)",
-     r"C:\Users\sdfg0\Documents\Codex\2026-11-04\rmw\outputs\source_matched_controls_v13\grayscale_candidate\Wellcome_zd7rdetc_via_NHS_normal.jpg",
-     "karyogram"),
-    ("중기세포 사진 (가상 t(9;22), 탐색 단계)",
-     r"C:\Users\sdfg0\Documents\Codex\2026-11-04\rmw\work\tvg_synth_data\test\1054072_t922_0.png", "metaphase"),
-]
+# 시연 사진은 저장소에 넣지 않는다(재배포 불가). SCOPE_DEMO_DIR 폴더(기본 app/demo_images)에 아래 이름으로 두면 쓴다.
+DEMO_DIR = Path(os.environ.get("SCOPE_DEMO_DIR", Path(__file__).resolve().parents[1] / "demo_images"))
+CASES = [(title, DEMO_DIR / name, kind) for title, name, kind in [
+    ("양성 예시 핵형도", "positive_karyogram.jpg", "karyogram"),
+    ("정상 핵형도", "normal_karyogram.jpg", "karyogram"),
+    ("중기세포 사진 (탐색 단계)", "metaphase.png", "metaphase"),
+] if (DEMO_DIR / name).exists()]
 
 CAPTION_JS = """(t) => {
   let d = document.getElementById('demo-caption');

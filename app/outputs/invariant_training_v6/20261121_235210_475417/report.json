@@ -1,8 +1,8 @@
 {
   "purpose": "synthetic_invariance_training_ablation_not_clinical_validation",
   "limit_training_sources": null,
-  "input_expansion": "C:\\Users\\sdfg0\\Documents\\Codex\\2026-11-04\\rmw\\outputs\\expanded_normal_v4\\20261121_222332_039389",
-  "input_probes": "C:\\Users\\sdfg0\\Documents\\Codex\\2026-11-04\\rmw\\outputs\\length_band_probes_v5\\20261121_233742_517462",
+  "input_expansion": "outputs/expanded_normal_v4/20261121_222332_039389",
+  "input_probes": "outputs/length_band_probes_v5/20261121_233742_517462",
   "segmentation_checkpoint_sha256": "c8f7b51a59c52785e97fd07c2d37afcab8e7a79974341d3cbf6b3af331694297",
   "encoder_checkpoint_sha256": "771fe3974c29c154d774fadd5a17a43e0fa63a67c106ac72397466e15cb0f23d",
   "training_sources": [

@@ -22,7 +22,9 @@ from philadelphia_candidate_gate import screen_case
 calibration = json.loads(
     (workspace / "outputs/philadelphia_candidate_calibration.json").read_text(encoding="utf-8")
 )
-tvg_root = Path(r"C:/chromosome_ai/tvg_stage2")
+import scope_paths  # noqa: E402
+
+tvg_root = scope_paths.chromosome_ai() / "tvg_stage2"
 coco_dir = workspace / "work/tvg_9_22_detector_data"
 
 # p-ter에서 잰 절단 위치 비율. 9q34·22q11의 대략적 위치를 쓴 근사값입니다.

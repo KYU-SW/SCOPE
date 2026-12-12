@@ -2,12 +2,12 @@
   "case_group_id": "doi:10.3892/mco.2015.641:case1",
   "heads": {
     "E_length_negative_shape_positive": {
-      "path": "C:\\Users\\sdfg0\\Documents\\Codex\\2026-11-04\\rmw\\outputs\\invariant_training_v6\\20261121_235210_475417\\E_length_negative_shape_positive_head.npz",
+      "path": "outputs/invariant_training_v6/20261121_235210_475417/E_length_negative_shape_positive_head.npz",
       "sha256": "825b79cd57791c7b0d76a6e050d4c181b824cedce33e1b892d1268323b9b3b71",
       "threshold": -0.025905132293701172
     },
     "F_style_augmented_fit_same_calibration": {
-      "path": "C:\\Users\\sdfg0\\Documents\\Codex\\2026-11-04\\rmw\\outputs\\style_training_v12\\20261122_155730_471528\\F_style_augmented_fit_same_calibration_head.npz",
+      "path": "outputs/style_training_v12/20261122_155730_471528/F_style_augmented_fit_same_calibration_head.npz",
       "sha256": "8524b1d90158885e41e3a59e5af59f33dffe1fdc2aea967ee368ad0fe87a3ee7",
       "threshold": 0.452056884765625
     }
